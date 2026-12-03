@@ -8,10 +8,10 @@ from typing import Iterable, Any
 
 _KEY_SECRET = re.compile(r"(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|token|password|passwd|secret|authorization|cookie)")
 _TEXT_SECRETS = (
-    re.compile(r"(?i)(\\bBearer\\s+)[A-Za-z0-9._~+/=-]{8,}"),
-    re.compile(r"\\b(?:sk|rk|pk)-[A-Za-z0-9_-]{12,}\\b"),
-    re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{20,}\\b"),
-    re.compile(r"\\bAKIA[0-9A-Z]{16}\\b"),
+    re.compile(r"(?i)(\bBearer\s+)[A-Za-z0-9._~+/=-]{8,}"),
+    re.compile(r"\b(?:sk|rk|pk)-[A-Za-z0-9_-]{12,}\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
 )
 
 
@@ -32,8 +32,8 @@ def redact(value: Any) -> Any:
         for pattern in _TEXT_SECRETS:
             cleaned = pattern.sub(lambda match: (match.group(1) if match.lastindex else "") + "[REDACTED]", cleaned)
         cleaned = re.sub(
-            r"(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|token|password|passwd|secret)\\s*[:=]\\s*([^\\s,;]+)",
-            r"\\1=[REDACTED]",
+            r"(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|token|password|passwd|secret)\s*[:=]\s*([^\s,;]+)",
+            r"\1=[REDACTED]",
             cleaned,
         )
         return cleaned
@@ -44,7 +44,7 @@ def append_event(path: str | Path, event: dict) -> None:
     if not isinstance(event, dict) or not isinstance(event.get("type"), str) or not event["type"].strip():
         raise ValueError("event must be an object with a non-empty string type")
     with Path(path).open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(redact(event), ensure_ascii=False, separators=(",", ":")) + "\\n")
+        stream.write(json.dumps(redact(event), ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
 def read_events(path: str | Path) -> list[dict]:
