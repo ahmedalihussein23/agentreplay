@@ -29,7 +29,7 @@ class TestAgentReplay(unittest.TestCase):
     def test_invalid_jsonl_reports_line(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.jsonl"
-            path.write_text('{"type":"ok"}\\n{bad\\n', encoding="utf-8")
+            path.write_text('{"type":"ok"}\n{bad\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 read_events(path)
 
@@ -38,7 +38,7 @@ class TestAgentReplay(unittest.TestCase):
             path = Path(directory) / "trace.jsonl"
             with self.assertRaises(ValueError):
                 append_event(path, {"type": " "})
-            path.write_text('[1,2]\\n', encoding="utf-8")
+            path.write_text('[1,2]\n', encoding="utf-8")
             with self.assertRaises(ValueError):
                 read_events(path)
 
@@ -50,5 +50,5 @@ class TestAgentReplay(unittest.TestCase):
         ]
         self.assertEqual(replay_tool_results(events), {"search": [{"n": 1}, {"n": 2}]})
 
-    if __name__ == "__main__":
-        unittest.main()
+if __name__ == "__main__":
+    unittest.main()
